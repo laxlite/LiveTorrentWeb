@@ -1,0 +1,85 @@
+services:
+  torrserver:
+    container_name: torrserver
+    image: ghcr.io/yourok/torrserver
+    restart: unless-stopped
+    environment:
+      - TS_PORT=8090
+      - TS_PATH=/opt/torrserver/config
+      - TS_LOGPATHDIR=/opt/torrserver/log
+      - TS_LOGFILE=ts.log
+      - TS_WEBLOGFILE=tsweb.log
+      - TS_RDB=false
+      - TS_HTTPAUTH=true
+      - TS_DONTKILL=true
+      - TS_TORRENTSDIR=/opt/torrserver/torrents
+      - TS_TORRENTADDR=:32000
+      - TS_PUBIPV4=publicIP
+      - TS_PUBIPV6=publicIP
+      - TS_SEARCHWA=true
+    ports:
+      - 8090:8090
+    volumes:
+      - ./torrserver/config:/opt/torrserver/config
+      - ./torrserver/log:/opt/torrserver/log
+      - ./torrserver/torrents:/opt/torrserver/torrents
+  jackett:
+    image: lscr.io/linuxserver/jackett:latest
+    container_name: jackett
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - AUTO_UPDATE=true #optional
+      - RUN_OPTS= #optional
+    volumes:
+      - /path/to/jackett/data:/config
+      - /path/to/blackhole:/downloads
+    ports:
+      - 9117:9117
+    restart: unless-stopped
+  postgres:
+    image: postgres:19.0
+    container_name: postgres
+    restart: no
+    environment:
+      POSTGRES_USER_FILE: /run/secrets/db_user
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      POSTGRES_DB: livetorrentweb
+    ports:
+      - "15432:5432"  # for debug
+    secrets:
+      - db_user
+      - db_password
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$(cat /run/secrets/db_user) -d livetorrentweb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  spring:
+    build: .
+    container_name: spring
+    restart: no
+    ports:
+      - "8000:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/livetorrentweb
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    secrets:
+      - db_user
+      - db_password
+    volumes:
+      - spring_logs:/app/logs
+volumes:
+  postgres_data:
+  spring_logs:
+secrets:
+  db_user:
+    file: ./secrets/db_user.txt
+  db_password:
+    file: ./secrets/db_password.txt
