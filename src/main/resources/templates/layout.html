@@ -9,7 +9,7 @@
     <script th:src="@{/vendor/video.min.js}"></script>
     <link rel="stylesheet" th:href="@{/vendor/video-js.min.css}"/>
     <link rel="stylesheet" th:href="@{/css/index.css}"/>
-    <script th:src="@{/vendor/lang/ru.js}"></script>
+    <script th:src="@{/vendor/htmx.min.js}"></script>
 </head>
 <body class="bg-slate-900 text-slate-100 h-screen overflow-hidden">
 
@@ -19,10 +19,10 @@
     <nav class="bg-slate-800 w-16 hover:w-64 focus-within:w-64 flex flex-col py-6 px-2 space-y-2">
 
         <!-- Main -->
-        <a hx-get="/fragments/home"
+        <a hx-get="/fragment/home"
            hx-target="#content"
            hx-swap="innerHTML"
-           hx-push-url="true"
+           hx-push-url="/home"
            class="flex items-center p-3 hover:bg-slate-700 rounded-lg cursor-pointer group">
             <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -32,10 +32,10 @@
         </a>
 
         <!-- Search -->
-        <a hx-get="/fragments/search"
+        <a hx-get="/fragment/search"
            hx-target="#content"
            hx-swap="innerHTML"
-           hx-push-url="true"
+           hx-push-url="/search"
            class="flex items-center p-3 hover:bg-slate-700 rounded-lg cursor-pointer group">
             <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -45,10 +45,10 @@
         </a>
 
         <!-- Favourite -->
-        <a hx-get="/fragments/favorites"
+        <a hx-get="/fragment/favorite"
            hx-target="#content"
            hx-swap="innerHTML"
-           hx-push-url="true"
+           hx-push-url="/favorite"
            class="flex items-center p-3 hover:bg-slate-700 rounded-lg cursor-pointer group">
             <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -58,10 +58,10 @@
         </a>
 
         <!-- Profile -->
-        <a hx-get="/fragments/account"
+        <a hx-get="/fragment/account"
            hx-target="#content"
            hx-swap="innerHTML"
-           hx-push-url="true"
+           hx-push-url="/account"
            class="flex items-center p-3 hover:bg-slate-700 rounded-lg cursor-pointer group mt-auto">
             <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -73,7 +73,7 @@
 
     <!-- Content slot -->
     <main id="content" class="flex-1 p-6 overflow-y-auto">
-        <div class="text-slate-400">Выберите раздел в меню слева...</div>
+        <div th:replace="~{${templateName} :: ${fragmentName}}" class="text-slate-400"></div>
     </main>
 
 </div>

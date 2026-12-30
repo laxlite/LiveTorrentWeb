@@ -1,2 +1,2 @@
 @import "tailwindcss";
-@source "../../../resources/templates";
+@source "../../resources/templates/**/*.html";

@@ -1,0 +1,146 @@
+<div th:fragment="home" class="movie-browser space-y-8 p-6">
+
+    <!-- Группа 1: Избранное (конечная лента) -->
+    <div class="movie-group" data-group="favorites" data-finite="true" data-last-index="0">
+        <h3 class="text-xl font-bold text-slate-100 mb-4">Избранное</h3>
+        <div class="movie-row flex gap-4 overflow-x-auto pb-4 scroll-smooth">
+            <div th:each="movie, iterStat : ${favorites}"
+                 class="movie-card flex-shrink-0 w-48 bg-slate-800 rounded-lg overflow-hidden hover:ring-2 hover:ring-blue-500 transition-all cursor-pointer"
+                 tabindex="0"
+                 th:data-index="${iterStat.index}">
+                <div class="relative aspect-[2/3]">
+                    <img th:src="${movie.poster}" th:alt="${movie.title}" class="w-full h-full object-cover" loading="lazy"/>
+                    <div class="absolute top-2 right-2 bg-slate-900/80 px-2 py-1 rounded">
+                        <span class="text-yellow-400 font-semibold text-sm" th:text="${movie.rating}"></span>
+                    </div>
+                </div>
+                <div class="p-3">
+                    <h4 class="text-sm font-semibold text-slate-100 line-clamp-2" th:text="${movie.title}"></h4>
+                </div>
+            </div>
+            <!-- Маркер конца ленты -->
+            <div class="flex-shrink-0 w-48 h-72 bg-slate-800/50 rounded-lg flex items-center justify-center">
+                <span class="text-slate-500 text-sm">Конец списка</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Группа 2: Вам понравится (бесконечная лента) -->
+    <div class="movie-group" data-group="recommended" data-finite="false" data-last-index="0" data-page="1">
+        <h3 class="text-xl font-bold text-slate-100 mb-4">Вам понравится</h3>
+        <div class="movie-row flex gap-4 overflow-x-auto pb-4 scroll-smooth">
+            <div th:each="movie, iterStat : ${recommended}"
+                 class="movie-card flex-shrink-0 w-48 bg-slate-800 rounded-lg overflow-hidden hover:ring-2 hover:ring-blue-500 transition-all cursor-pointer"
+                 tabindex="0"
+                 th:data-index="${iterStat.index}">
+                <div class="relative aspect-[2/3]">
+                    <img th:src="${movie.poster}" th:alt="${movie.title}" class="w-full h-full object-cover" loading="lazy"/>
+                    <div class="absolute top-2 right-2 bg-slate-900/80 px-2 py-1 rounded">
+                        <span class="text-yellow-400 font-semibold text-sm" th:text="${movie.rating}"></span>
+                    </div>
+                </div>
+                <div class="p-3">
+                    <h4 class="text-sm font-semibold text-slate-100 line-clamp-2" th:text="${movie.title}"></h4>
+                </div>
+            </div>
+            <!-- Скелетоны для загрузки -->
+            <div class="skeleton-card flex-shrink-0 w-48 h-72 bg-slate-700 rounded-lg animate-pulse"></div>
+            <div class="skeleton-card flex-shrink-0 w-48 h-72 bg-slate-700 rounded-lg animate-pulse"></div>
+            <div class="skeleton-card flex-shrink-0 w-48 h-72 bg-slate-700 rounded-lg animate-pulse"></div>
+            <!-- Sentinel для HTMX -->
+            <div class="load-more-sentinel"
+                 hx-get="/api/movies/recommended"
+                 hx-vals='{"page": "2"}'
+                 hx-trigger="revealed"
+                 hx-swap="outerHTML"
+                 hx-target="this">
+            </div>
+        </div>
+    </div>
+
+    <!-- Группа 3: Фильмы (бесконечная лента) -->
+    <div class="movie-group" data-group="movies" data-finite="false" data-last-index="0" data-page="1">
+        <h3 class="text-xl font-bold text-slate-100 mb-4">Фильмы</h3>
+        <div class="movie-row flex gap-4 overflow-x-auto pb-4 scroll-smooth">
+            <div th:each="movie, iterStat : ${movies}"
+                 class="movie-card flex-shrink-0 w-48 bg-slate-800 rounded-lg overflow-hidden hover:ring-2 hover:ring-blue-500 transition-all cursor-pointer"
+                 tabindex="0"
+                 th:data-index="${iterStat.index}">
+                <div class="relative aspect-[2/3]">
+                    <img th:src="${movie.poster}" th:alt="${movie.title}" class="w-full h-full object-cover" loading="lazy"/>
+                    <div class="absolute top-2 right-2 bg-slate-900/80 px-2 py-1 rounded">
+                        <span class="text-yellow-400 font-semibold text-sm" th:text="${movie.rating}"></span>
+                    </div>
+                </div>
+                <div class="p-3">
+                    <h4 class="text-sm font-semibold text-slate-100 line-clamp-2" th:text="${movie.title}"></h4>
+                </div>
+            </div>
+            <div class="skeleton-card flex-shrink-0 w-48 h-72 bg-slate-700 rounded-lg animate-pulse"></div>
+            <div class="skeleton-card flex-shrink-0 w-48 h-72 bg-slate-700 rounded-lg animate-pulse"></div>
+            <div class="skeleton-card flex-shrink-0 w-48 h-72 bg-slate-700 rounded-lg animate-pulse"></div>
+            <div class="load-more-sentinel"
+                 hx-get="/api/movies/movies"
+                 hx-vals='{"page": "2"}'
+                 hx-trigger="revealed"
+                 hx-swap="outerHTML"
+                 hx-target="this">
+            </div>
+        </div>
+    </div>
+
+    <!-- Группа 4: Сериалы (бесконечная лента) -->
+    <div class="movie-group" data-group="series" data-finite="false" data-last-index="0" data-page="1">
+        <h3 class="text-xl font-bold text-slate-100 mb-4">Сериалы</h3>
+        <div class="movie-row flex gap-4 overflow-x-auto pb-4 scroll-smooth">
+            <div th:each="movie, iterStat : ${series}"
+                 class="movie-card flex-shrink-0 w-48 bg-slate-800 rounded-lg overflow-hidden hover:ring-2 hover:ring-blue-500 transition-all cursor-pointer"
+                 tabindex="0"
+                 th:data-index="${iterStat.index}">
+                <div class="relative aspect-[2/3]">
+                    <img th:src="${movie.poster}" th:alt="${movie.title}" class="w-full h-full object-cover" loading="lazy"/>
+                    <div class="absolute top-2 right-2 bg-slate-900/80 px-2 py-1 rounded">
+                        <span class="text-yellow-400 font-semibold text-sm" th:text="${movie.rating}"></span>
+                    </div>
+                </div>
+                <div class="p-3">
+                    <h4 class="text-sm font-semibold text-slate-100 line-clamp-2" th:text="${movie.title}"></h4>
+                </div>
+            </div>
+            <div class="skeleton-card flex-shrink-0 w-48 h-72 bg-slate-700 rounded-lg animate-pulse"></div>
+            <div class="skeleton-card flex-shrink-0 w-48 h-72 bg-slate-700 rounded-lg animate-pulse"></div>
+            <div class="skeleton-card flex-shrink-0 w-48 h-72 bg-slate-700 rounded-lg animate-pulse"></div>
+            <div class="load-more-sentinel"
+                 hx-get="/api/movies/series"
+                 hx-vals='{"page": "2"}'
+                 hx-trigger="revealed"
+                 hx-swap="outerHTML"
+                 hx-target="this">
+            </div>
+        </div>
+    </div>
+
+    <!-- Группа 5: Просмотренные (конечная лента) -->
+    <div class="movie-group" data-group="watched" data-finite="true" data-last-index="0">
+        <h3 class="text-xl font-bold text-slate-100 mb-4">Просмотренные</h3>
+        <div class="movie-row flex gap-4 overflow-x-auto pb-4 scroll-smooth">
+            <div th:each="movie, iterStat : ${watched}"
+                 class="movie-card flex-shrink-0 w-48 bg-slate-800 rounded-lg overflow-hidden hover:ring-2 hover:ring-blue-500 transition-all cursor-pointer"
+                 tabindex="0"
+                 th:data-index="${iterStat.index}">
+                <div class="relative aspect-[2/3]">
+                    <img th:src="${movie.poster}" th:alt="${movie.title}" class="w-full h-full object-cover" loading="lazy"/>
+                    <div class="absolute top-2 right-2 bg-slate-900/80 px-2 py-1 rounded">
+                        <span class="text-yellow-400 font-semibold text-sm" th:text="${movie.rating}"></span>
+                    </div>
+                </div>
+                <div class="p-3">
+                    <h4 class="text-sm font-semibold text-slate-100 line-clamp-2" th:text="${movie.title}"></h4>
+                </div>
+            </div>
+            <div class="flex-shrink-0 w-48 h-72 bg-slate-800/50 rounded-lg flex items-center justify-center">
+                <span class="text-slate-500 text-sm">Конец списка</span>
+            </div>
+        </div>
+    </div>
+</div>
